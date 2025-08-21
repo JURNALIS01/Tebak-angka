@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tebak Angka</title>
+  <style>
+    /* Background dan font */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 5px #000;
+    }
+
+    input[type="number"], input[type="text"] {
+      padding: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      width: 150px;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 12px;
+      background-color: #ff9800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      background-color: #e68900;
+    }
+
+    #result {
+      font-size: 1.5em;
+      margin-top: 15px;
+      min-height: 30px;
+      transition: all 0.3s ease;
+    }
+
+    #attempts {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    #setup, #game {
+      background: rgba(0,0,0,0.3);
+      padding: 20px 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Game Tebak Angka</h1>
+
+  <div id="setup">
+    <label>Range angka (contoh: 1-100): </label><br>
+    <input type="text" id="range" placeholder="misal: 1-100"><br><br>
+    <label>Maks percobaan (0 = unlimited): </label><br>
+    <input type="number" id="maxTries" value="0"><br><br>
+    <button onclick="startGame()">Mulai Game</button>
+  </div>
+
+  <div id="game" class="hidden">
+    <p id="info"></p>
+    <input type="number" id="guessInput" placeholder="Tebak angka">
+    <button onclick="checkGuess()">Tebak!</button>
+    <p id="result"></p>
+    <p id="attempts"></p>
+    <button onclick="restartGame()">Main Lagi</button>
+  </div>
+
+  <script>
+    let target, minNum, maxNum, attempts, maxTries;
+
+    function startGame() {
+      const range = document.getElementById('range').value.split('-');
+      minNum = parseInt(range[0]);
+      maxNum = parseInt(range[1]);
+      if (isNaN(minNum) || isNaN(maxNum) || minNum >= maxNum) {
+        alert("Masukkan range angka yang valid!");
+        return;
+      }
+
+      maxTries = parseInt(document.getElementById('maxTries').value);
+      if (isNaN(maxTries) || maxTries < 0) maxTries = 0; // 0 = unlimited
+
+      target = Math.floor(Math.random() * (maxNum - minNum + 1)) + minNum;
+      attempts = 0;
+
+      document.getElementById('setup').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');
+
+      document.getElementById('info').innerText = `Tebak angka antara ${minNum} sampai ${maxNum}!`;
+      document.getElementById('attempts').innerText = maxTries ? `Percobaan tersisa: ${maxTries}` : "Percobaan tidak terbatas";
+      document.getElementById('result').innerText = '';
+    }
+
+    function checkGuess() {
+      const guess = parseInt(document.getElementById('guessInput').value);
+      if (isNaN(guess) || guess < minNum || guess > maxNum) {
+        alert(`Masukkan angka antara ${minNum} dan ${maxNum}`);
+        return;
+      }
+
+      attempts++;
+      if (guess === target) {
+        document.getElementById('result').innerText = `🎉 Benar! Angka yang ditebak adalah ${target}.`;
+        document.getElementById('result').style.color = "#4caf50";
+        document.getElementById('attempts').innerText = `Kamu menebak ${attempts} kali.`;
+      } else if (guess < target) {
+        document.getElementById('result').innerText = '⬆️ Terlalu rendah!';
+        document.getElementById('result').style.color = "#ffeb3b";
+      } else {
+        document.getElementById('result').innerText = '⬇️ Terlalu tinggi!';
+        document.getElementById('result').style.color = "#f44336";
+      }
+
+      if (maxTries && attempts >= maxTries && guess !== target) {
+        document.getElementById('result').innerText = `Game over! Angka yang benar adalah ${target}.`;
+        document.getElementById('result').style.color = "#e91e63";
+      }
+
+      if (maxTries) {
+        document.getElementById('attempts').innerText = `Percobaan tersisa: ${Math.max(maxTries - attempts, 0)}`;
+      } else {
+        document.getElementById('attempts').innerText = `Percobaan ke-${attempts}`;
+      }
+
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').focus();
+    }
+
+    function restartGame() {
+      document.getElementById('setup').classList.remove('hidden');
+      document.getElementById('game').classList.add('hidden');
+      document.getElementById('range').value = '';
+      document.getElementById('maxTries').value = '0';
+    }
+  </script>
+
+</body>
+</html>
